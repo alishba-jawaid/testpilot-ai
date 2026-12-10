@@ -114,7 +114,7 @@ def seed_demo(db: Session, *, base_url: str | None = None) -> Project:
             ),
             platform="web",
             app_version="1.4.0",
-            target_url=base_url or settings.demo_base_url,
+            target_url=base_url or settings.runtime_demo_base_url(),
             config={
                 "benchmark": True,
                 "seeded_defects": 5,

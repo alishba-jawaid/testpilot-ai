@@ -660,7 +660,7 @@ def put_provider_settings(
 
 @router.post("/demo/seed", status_code=201)
 def seed_demo_project(session: Session = Depends(get_session)) -> dict[str, Any]:
-    project = seed_demo(session, base_url=f"{settings.demo_base_url}")
+    project = seed_demo(session, base_url=settings.runtime_demo_base_url())
     return project_out(session, project)
 
 
