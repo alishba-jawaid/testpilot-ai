@@ -56,11 +56,17 @@ def build_provider(
     if kind == "mock":
         return MockProvider(model=model or "testpilot-mock-1")
 
-    if kind not in DEFAULT_BASE_URLS:
+    if kind not in {*DEFAULT_BASE_URLS, "openai_compatible"}:
         raise ConfigurationError(
             f"Unknown provider '{kind}'. Expected one of: mock, {', '.join(DEFAULT_BASE_URLS)}"
         )
 
+    from ..security import validate_provider_url
+
+    configured_url = base_url or config.llm_base_url
+    if kind == "openai_compatible" and not configured_url:
+        raise ConfigurationError("openai_compatible requires a configured base URL")
+    validated_url = validate_provider_url(kind, configured_url, config)
     key = api_key_for(kind)
     if kind != "ollama" and not key:
         raise ConfigurationError(
@@ -69,7 +75,7 @@ def build_provider(
 
     return OpenAICompatibleProvider(
         name=provider_name or kind,
-        base_url=base_url or config.llm_base_url or DEFAULT_BASE_URLS[kind],
+        base_url=validated_url or DEFAULT_BASE_URLS[kind],
         api_key=key,
         model=model,
         timeout_s=config.llm_timeout_s,

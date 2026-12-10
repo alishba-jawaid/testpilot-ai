@@ -21,7 +21,7 @@ cd backend
 # All checks passed!
 
 .venv/bin/pytest -q
-# 56 passed, 1 warning
+# 61 passed, 1 warning
 ```
 
 The warning is the upstream Starlette/httpx deprecation warning emitted by
@@ -45,8 +45,8 @@ npm run build
 # ✓ built in approximately 5s
 
 npm test -- --run
-# Test Files  2 passed (2)
-# Tests       14 passed (14)
+# Test Files  3 passed (3)
+# Tests       15 passed (15)
 ```
 
 The build currently emits a non-failing Vite warning about the main bundle
@@ -56,8 +56,8 @@ being larger than 500 kB. Code splitting is tracked in the roadmap.
 
 ```bash
 make test
-# backend: 56 passed
-# frontend: 14 passed
+# backend: 61 passed
+# frontend: 15 passed
 
 make lint
 # All checks passed!

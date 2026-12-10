@@ -325,7 +325,7 @@ detail, duplicate hint, export), Settings (provider/model, budgets, release rule
 </ul>
 <h3>5.10 Security and safety</h3>
 <ul>
-<li>No secrets in repo or DB; <code>.env.example</code> only; startup fails closed on obviously unsafe settings.</li>
+<li>No secrets in repo or DB; <code>.env.example</code> only; target and provider hosts are restricted by explicit allowlists.</li>
 <li>Uploaded APKs: size/type limits, hashed filename, stored under <code>var/uploads/</code>, never executed.</li>
 <li>All filesystem paths derived server-side; evidence served read-only from one root.</li>
 <li>Action allowlist; destructive operations require approval; no shell execution from generated code.</li>

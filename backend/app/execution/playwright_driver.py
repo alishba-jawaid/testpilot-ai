@@ -13,18 +13,33 @@ class PlaywrightWebDriver:
     name = "playwright-chromium"
 
     def __init__(
-        self, base_url: str, *, headless: bool = True, viewport: dict[str, int] | None = None
+        self,
+        base_url: str,
+        *,
+        headless: bool = True,
+        viewport: dict[str, int] | None = None,
+        allowed_hosts: set[str] | None = None,
     ):
         self.base_url = base_url
+        base_host = urlparse(base_url).hostname
+        self._allowed_hosts = allowed_hosts or ({base_host} if base_host else set())
         self._pw = sync_playwright().start()
         self._browser = self._pw.chromium.launch(headless=headless)
         self._context = self._browser.new_context(
             viewport=viewport or {"width": 1280, "height": 900}
         )
+        self._context.route("**/*", self._guard_request)
         self.page = self._context.new_page()
         self._console_errors: list[str] = []
         self.page.on("console", self._on_console)
         self.page.on("pageerror", self._on_page_error)
+
+    def _guard_request(self, route: Any) -> None:
+        hostname = urlparse(route.request.url).hostname
+        if hostname and hostname.lower() not in self._allowed_hosts:
+            route.abort("blockedbyclient")
+            return
+        route.continue_()
 
     def _on_console(self, message: Any) -> None:
         if message.type == "error":

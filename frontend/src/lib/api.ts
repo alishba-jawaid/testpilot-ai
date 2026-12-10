@@ -5,12 +5,14 @@ const BASE_URL = (import.meta.env.VITE_API_URL as string | undefined) ?? "/api/v
 export class ApiError extends Error {
   status: number;
   detail: unknown;
+  requestId?: string;
 
-  constructor(status: number, message: string, detail?: unknown) {
+  constructor(status: number, message: string, detail?: unknown, requestId?: string) {
     super(message);
     this.name = "ApiError";
     this.status = status;
     this.detail = detail;
+    this.requestId = requestId;
   }
 }
 
@@ -45,6 +47,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const body = await parseBody(res);
   if (!res.ok) {
     let message = `Request failed (${res.status})`;
+    let requestId: string | undefined;
     if (body && typeof body === "object" && "detail" in body) {
       const detail = (body as { detail: unknown }).detail;
       if (typeof detail === "string") message = detail;
@@ -58,10 +61,14 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
           .filter(Boolean);
         if (parts.length) message = parts.join("; ");
       }
+    } else if (body && typeof body === "object" && "error" in body) {
+      const error = (body as { error?: { message?: unknown; request_id?: unknown } }).error;
+      if (typeof error?.message === "string") message = error.message;
+      if (typeof error?.request_id === "string") requestId = error.request_id;
     } else if (typeof body === "string" && body.trim()) {
       message = body;
     }
-    throw new ApiError(res.status, message, body);
+    throw new ApiError(res.status, message, body, requestId);
   }
   return body as T;
 }

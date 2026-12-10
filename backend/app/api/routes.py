@@ -12,6 +12,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from .. import db
+from ..ai.base import ConfigurationError
 from ..ai.factory import has_key
 from ..config import settings
 from ..execution.dsl import pytest_snippet
@@ -40,6 +41,7 @@ from ..schemas import (
     TestUpdate,
     WorkflowCreate,
 )
+from ..security import validate_provider_url, validate_target_url
 from ..seed import seed_demo
 from ..workflow.engine import advance, approve, cancel, pause, resume, start_run
 
@@ -294,6 +296,10 @@ def list_projects(session: Session = Depends(get_session)) -> list[dict[str, Any
 def create_project(body: ProjectCreate, session: Session = Depends(get_session)) -> dict[str, Any]:
     if session.scalar(select(Project).where(Project.slug == body.slug)):
         raise HTTPException(status_code=409, detail=f"project slug '{body.slug}' already exists")
+    try:
+        validate_target_url(body.target_url, settings)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
     project = Project(**body.model_dump())
     session.add(project)
     session.commit()
@@ -316,6 +322,11 @@ def update_project(
     project = session.get(Project, project_id)
     if project is None:
         raise _not_found("project", project_id)
+    if body.target_url is not None:
+        try:
+            validate_target_url(body.target_url, settings)
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
     for key, value in body.model_dump(exclude_unset=True).items():
         setattr(project, key, value)
     session.commit()
@@ -621,10 +632,14 @@ def get_provider_settings(session: Session = Depends(get_session)) -> dict[str, 
 def put_provider_settings(
     body: ProviderSettings, session: Session = Depends(get_session)
 ) -> dict[str, Any]:
+    try:
+        validated_url = validate_provider_url(body.kind, body.base_url, settings)
+    except (ConfigurationError, ValueError) as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
     row = _provider_row(session)
     row.kind = body.kind
     row.model = body.model
-    row.base_url = body.base_url
+    row.base_url = validated_url
     row.temperature = body.temperature
     row.budget = {
         "max_llm_calls": int(body.budgets.get("max_llm_calls", settings.max_llm_calls)),

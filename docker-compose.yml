@@ -8,6 +8,7 @@ services:
       TESTPILOT_DATABASE_URL: sqlite:////data/testpilot.db
       TESTPILOT_EVIDENCE_DIR: /data/evidence
       TESTPILOT_DEMO_BASE_URL: http://api:8000/demo/
+      TESTPILOT_TARGET_ALLOWLIST: api,localhost,127.0.0.1,::1
       TESTPILOT_LLM_PROVIDER: mock
     volumes:
       - testpilot-data:/data

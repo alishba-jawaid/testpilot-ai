@@ -112,11 +112,18 @@ Copy `.env.example` to `.env` if you want to override defaults. Never commit key
 ```bash
 TESTPILOT_LLM_PROVIDER=mock          # mock | openai | openai_compatible | gemini | openrouter | ollama
 TESTPILOT_OPENAI_API_KEY=...         # read from env, never stored in responses or the repo
+TESTPILOT_TARGET_ALLOWLIST=localhost,127.0.0.1,::1
+TESTPILOT_PROVIDER_ALLOWED_HOSTS=    # required hosts for custom OpenAI-compatible endpoints
 TESTPILOT_MAX_LLM_CALLS=80
 TESTPILOT_MAX_TOKENS=150000
 ```
 
 Provider settings can be edited in the dashboard; the API returns only `has_key: true|false`.
+For safety, project target hosts must be present in `TESTPILOT_TARGET_ALLOWLIST`.
+Built-in provider URLs are restricted to their official hosts; custom
+OpenAI-compatible hosts must be explicitly listed in
+`TESTPILOT_PROVIDER_ALLOWED_HOSTS`. Authentication/RBAC is not included, so
+do not expose the API directly to an untrusted network.
 
 ## Verification
 

@@ -43,7 +43,7 @@ def create_android_project(client: TestClient, *, slug: str | None = None) -> di
             "name": "Android checkout",
             "platform": "android",
             "package_name": "com.northwind.store",
-            "target_url": "http://android.local/",
+            "target_url": "http://127.0.0.1:8000/",
         },
     )
     assert response.status_code == 201, response.text
@@ -85,6 +85,35 @@ def test_project_crud_and_error_shape(client: TestClient) -> None:
     assert missing.status_code == 404
     body = missing.json()
     assert set(body["error"]) == {"code", "message", "request_id"}
+
+
+def test_project_target_url_is_allowlisted(client: TestClient) -> None:
+    response = client.post(
+        "/api/v1/projects",
+        json={
+            "slug": f"unsafe-{uuid.uuid4().hex[:8]}",
+            "name": "Unsafe target",
+            "target_url": "http://169.254.169.254/latest/meta-data",
+        },
+    )
+
+    assert response.status_code == 422
+    assert "allowlist" in response.json()["error"]["message"].lower()
+
+
+def test_provider_endpoint_is_allowlisted(client: TestClient) -> None:
+    response = client.put(
+        "/api/v1/settings/provider",
+        json={
+            "kind": "openai",
+            "model": "gpt-4o-mini",
+            "base_url": "https://attacker.example/v1",
+            "budgets": {},
+        },
+    )
+
+    assert response.status_code == 422
+    assert "allowlist" in response.json()["error"]["message"].lower()
 
 
 def test_demo_seed_is_idempotent(client: TestClient) -> None:

@@ -23,6 +23,7 @@ class Settings(BaseSettings):
     llm_base_url: str | None = None
     llm_timeout_s: float = 30.0
     llm_max_retries: int = 3
+    provider_allowed_hosts: str = ""
 
     max_llm_calls: int = 80
     max_tokens: int = 150_000
@@ -32,6 +33,7 @@ class Settings(BaseSettings):
 
     demo_base_url: str = "http://127.0.0.1:8000/demo/"
     frontend_url: str = "http://127.0.0.1:5173"
+    target_allowlist: str = "localhost,127.0.0.1,::1"
 
     def ensure_dirs(self) -> None:
         self.evidence_dir.mkdir(parents=True, exist_ok=True)

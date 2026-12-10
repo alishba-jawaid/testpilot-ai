@@ -39,7 +39,17 @@ Known limitation: keys passed through process environment are visible to anythin
 - CORS is restricted to the configured dashboard origins.
 - Provider HTTP calls use timeouts and bounded exponential backoff with jitter.
 - The demo storefront is static and same-origin; the crawler refuses external origins and skips binary/asset extensions.
+- Project target hosts must be listed in `TESTPILOT_TARGET_ALLOWLIST`; the default
+  only permits local development hosts. Provider URLs are restricted to their
+  known provider hosts, loopback Ollama, or an explicitly configured
+  `TESTPILOT_PROVIDER_ALLOWED_HOSTS` entry for a custom OpenAI-compatible
+  endpoint.
+- The Playwright context aborts requests to hosts outside the target host,
+  preventing redirects and page resources from silently reaching another host.
 
 ## Not implemented
 
-Authentication, authorisation/RBAC, audit log shipping, encryption at rest, SSRF allowlists for arbitrary target URLs, and sandboxing of the browser process. These are listed in the roadmap and must be addressed before exposing the service beyond a trusted network.
+Authentication, authorisation/RBAC, audit log shipping, encryption at rest, and
+sandboxing of the browser process are not implemented. Target/provider host
+allowlists are implemented, but authentication is still required before
+exposing the service beyond a trusted network.
