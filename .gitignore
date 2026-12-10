@@ -1,0 +1,28 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+
+# Node
+node_modules/
+frontend/dist/
+*.tsbuildinfo
+
+# Runtime data
+var/
+backend/var/
+*.db
+*.sqlite3
+
+# Secrets & local config
+.env
+.env.local
+
+# Tooling
+.DS_Store
+.superpowers/
