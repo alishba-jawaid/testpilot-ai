@@ -391,7 +391,7 @@ export function ProjectsPage() {
           <Input
             label="Target URL"
             value={form.target_url}
-            placeholder="http://127.0.0.1:8000/demo/"
+            placeholder="/demo/"
             hint={form.platform === "android" ? "Used for exploration and web fallback." : undefined}
             onChange={(event) =>
               setForm((current) => ({ ...current, target_url: event.target.value }))

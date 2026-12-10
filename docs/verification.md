@@ -21,7 +21,7 @@ cd backend
 # All checks passed!
 
 .venv/bin/pytest -q
-# 61 passed, 1 warning
+# 65 passed, 1 warning
 ```
 
 The warning is the upstream Starlette/httpx deprecation warning emitted by
@@ -46,7 +46,7 @@ npm run build
 
 npm test -- --run
 # Test Files  3 passed (3)
-# Tests       15 passed (15)
+# Tests       16 passed (16)
 ```
 
 The build currently emits a non-failing Vite warning about the main bundle
@@ -56,8 +56,8 @@ being larger than 500 kB. Code splitting is tracked in the roadmap.
 
 ```bash
 make test
-# backend: 61 passed
-# frontend: 15 passed
+# backend: 65 passed
+# frontend: 16 passed
 
 make lint
 # All checks passed!
@@ -109,11 +109,16 @@ The production image was verified locally with:
 ```bash
 ./scripts/test-container.sh
 # container contract passed
+
+./scripts/test-production-smoke.sh
+# production browser smoke passed
 ```
 
 The contract builds the root multi-stage image, starts it with
 `TESTPILOT_SEED_DEMO=true`, and checks `/healthz`, `/`, `/openapi.json`,
-`/demo/`, and `/api/v1/projects` on the same origin.
+`/demo/`, and `/api/v1/projects` on the same origin. The browser smoke also
+refreshes a dashboard deep link, checks the compiled bundle for same-origin
+`/api/v1` and `/evidence/` paths, and confirms the seeded project is visible.
 
 Render deployment checklist:
 
