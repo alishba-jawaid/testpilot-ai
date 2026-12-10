@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TestPilot AI — Design</title>
+<style>
+:root { --bg:#0d1117; --fg:#e6edf3; --muted:#8b949e; --line:#30363d; --acc:#58a6ff; --code:#161b22; }
+* { box-sizing:border-box }
+body { margin:0; background:var(--bg); color:var(--fg);
+  font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; }
+main { max-width:860px; margin:0 auto; padding:56px 24px 120px; }
+h1,h2,h3,h4 { line-height:1.25; margin:1.6em 0 .6em; }
+h1 { font-size:2rem; border-bottom:1px solid var(--line); padding-bottom:.4em; }
+h2 { font-size:1.45rem; border-bottom:1px solid var(--line); padding-bottom:.3em; margin-top:2.2em; }
+h3 { font-size:1.15rem; color:#c9d1d9; }
+p,li { color:#d6dee6 }
+a { color:var(--acc); text-decoration:none } a:hover { text-decoration:underline }
+code { background:var(--code); border:1px solid var(--line); border-radius:5px;
+  padding:.15em .4em; font:13.5px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace }
+pre { background:var(--code); border:1px solid var(--line); border-radius:8px;
+  padding:16px; overflow:auto } pre code { border:0; background:none; padding:0 }
+table { border-collapse:collapse; width:100%; margin:1.2em 0; display:block; overflow-x:auto }
+th,td { border:1px solid var(--line); padding:8px 12px; text-align:left; vertical-align:top }
+th { background:#161b22 } tr:nth-child(2n) td { background:#11161d }
+blockquote { border-left:3px solid var(--line); margin:1em 0; padding:.2em 1em; color:var(--muted) }
+hr { border:0; border-top:1px solid var(--line); margin:2.5em 0 }
+ol,ul { padding-left:1.5em }
+::selection { background:#264f78 }
+</style></head>
+<body><main>
+<h1>TestPilot AI — Prototype Design (v0.1)</h1>
+<p><strong>Date:</strong> 2026-12-10
+<strong>Status:</strong> Draft for approval
+<strong>Author:</strong> engineering session (with human partner)
+<strong>Location:</strong> <code>~/projects/testpilot-ai</code></p>
+<h2>1. Intent and why</h2>
+<p>TestPilot AI is a portfolio-grade, evidence-driven mobile QA platform. It accepts an
+application plus requirements, then runs a supervised agent pipeline that produces test
+cases, edge cases, executable automation, real execution evidence, failure triage, bug
+reports, and deterministic quality metrics.</p>
+<p>The audience is hiring managers for QA Engineer, SDET, and AI Automation Engineer roles.
+They will spend at most a few minutes on the repo. Therefore the prototype must:</p>
+<ol>
+<li><strong>Run without paid services.</strong> Clone → <code>make dev</code> → working system with a mock LLM provider.</li>
+<li><strong>Show real execution.</strong> Every pass/fail on screen must come from a tool that actually ran,
+with a screenshot and logs attached.</li>
+<li><strong>Show the AI is constrained, not decorative.</strong> Agents produce validated JSON; a deterministic
+engine computes metrics; an allowlisted executor performs actions; humans approve gates.</li>
+<li><strong>Be honest about limits.</strong> The Android path is implemented but not executed on the author&#39;s
+machine (no SDK/emulator); the UI labels simulated paths explicitly.</li>
+</ol>
+<p>Non-negotiable principle: <strong>AI proposes, tools dispose.</strong> No metric is ever written by an LLM.</p>
+<h2>2. Goals, non-goals, anti-goals</h2>
+<h3>Goals (v0.1)</h3>
+<ul>
+<li>End-to-end workflow: requirements → exploration → test design → edge cases → risk → approval →
+automation → execution → failure investigation → bug reports → quality analysis.</li>
+<li>Real browser execution against a bundled demo application with <strong>seeded defects</strong>, so
+detection recall and report precision are measurable.</li>
+<li>Provider-independent LLM layer (mock default; OpenAI-compatible, Gemini, Ollama adapters).</li>
+<li>Deterministic metrics engine with unit-tested edge cases.</li>
+<li>Dashboard covering overview, projects, explorer, requirements, test cases, edge cases,
+executions, defects, settings; dark/light; responsive.</li>
+<li>Workflow persistence, pause/resume/cancel, checkpoints, approval gates, budgets, retries.</li>
+<li>Docker Compose, CI, OpenAPI docs, ADRs, screenshots.</li>
+</ul>
+<h3>Non-goals (v0.1)</h3>
+<ul>
+<li>Multi-tenant auth, RBAC, SSO.</li>
+<li>Real Android emulator execution on the author&#39;s machine; Appium is implemented behind the
+driver interface and covered by contract tests, but the demo runs on Playwright + FakeAndroid.</li>
+<li>iOS, Flutter, React Native, device farms, cloud providers.</li>
+<li>Production deployment hardening (TLS, horizontal scale, Postgres tuning). Postgres support is
+configuration-only and smoke-tested via SQLAlchemy dialect, not deployed.</li>
+<li>LLM fine-tuning, embeddings/RAG, vector search.</li>
+</ul>
+<h3>Anti-goals (the project fails even if it &quot;works&quot; if…)</h3>
+<ul>
+<li>Any dashboard number that cannot be traced to a persisted execution result.</li>
+<li>An &quot;AI testing&quot; demo where the model asserts pass/fail.</li>
+<li>Generated scripts executed unreviewed against arbitrary targets.</li>
+<li>Hidden limitations: docs must state what is simulated and why.</li>
+</ul>
+<h2>3. Constraints discovered</h2>
+<table>
+<thead>
+<tr>
+<th>Constraint</th>
+<th>Consequence</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>macOS arm64, 248 GB free</td>
+<td>Browser + SQLite fine; emulator heavy but possible later</td>
+</tr>
+<tr>
+<td>No Android SDK, <code>adb</code>, Appium, AVD</td>
+<td>Android execution cannot be verified here → adapter + fake driver</td>
+</tr>
+<tr>
+<td>No LLM API keys in env</td>
+<td>Mock provider is the default path; real keys optional</td>
+</tr>
+<tr>
+<td>Python 3.13, Node 24, Docker 28, Java 21</td>
+<td>Modern-only dependency pins</td>
+</tr>
+<tr>
+<td>Single session build</td>
+<td>Vertical slice with strict scope; no speculative modules</td>
+</tr>
+</tbody></table>
+<h2>4. Approaches considered</h2>
+<p><strong>A. Web-first, Android-ready (chosen).</strong> Playwright drives the real demo app today; the same
+agent pipeline and step DSL drive an Appium adapter behind one <code>DeviceDriver</code> protocol, tested
+against a fake device. Recruiters can run everything immediately. Android remains a real,
+documented adapter rather than a promise.</p>
+<p><strong>B. Real Android first.</strong> Install SDK + arm64 emulator + Appium (~1 h, ~6 GB), demo on a sample
+APK. Most authentic, but fragile to demo, slow to set up, and blocked in restricted environments.
+Would consume the session before the dashboard exists.</p>
+<p><strong>C. Simulation-only.</strong> Fake device everywhere, seeded defects for metrics. Fast and reliable but
+loses the &quot;this really drove a browser&quot; evidence that differentiates the project.</p>
+<p><strong>Decision: A, with C&#39;s seeded-benchmark fixture.</strong> The demo app is real, the browser execution is
+real, and the Android driver is real code with fake-backed tests.</p>
+<h2>5. Architecture</h2>
+<pre><code>┌──────────────── React dashboard (Vite, TS, Tailwind, TanStack Query, Recharts) ────────────────┐
+│ Overview · Projects · Explorer · Requirements · Tests · Edge Cases · Runs · Defects · Settings │
+└───────────────────────────────────────────┬────────────────────────────────────────────────────┘
+                                            │ REST /api/v1 (+ SSE run events)
+┌───────────────────────────────────────────▼────────────────────────────────────────────────────┐
+│ FastAPI                                                                                        │
+│  Routers · Pydantic schemas · SQLAlchemy 2.0 · Alembic · structlog · OpenAPI                   │
+│                                                                                                │
+│  WorkflowGraph (persisted DAG runner)                                                          │
+│    nodes: requirements → explore → design → edges → risk → approval* → automate → execute      │
+│           → investigate† → report† → quality                                                   │
+│    * human gate   † conditional on failures                                                    │
+│                                                                                                │
+│  Agents (typed in/out, JSON-schema validated)   LLM layer                                      │
+│    RequirementsAnalyst   Explorer               Provider protocol:                             │
+│    TestDesigner          EdgeCaseHunter           MockProvider (default, seeded)               │
+│    RiskRanker            AutomationSmith          OpenAICompatible / Gemini / Ollama           │
+│    ExecutionAgent        FailureInvestigator      timeouts · backoff · budget · usage          │
+│    BugReporter           QualityAnalyst                                                        │
+│                                                                                                │
+│  Execution                Evidence                Metrics (pure functions, DB-derived)         │
+│    DeviceDriver protocol   screenshots,          pass rate · first-attempt · coverage ·        │
+│      PlaywrightWebDriver   hierarchy, logcat,     flake rate · recall/precision · trends       │
+│      FakeAndroidDriver     step results                                                       │
+│      AppiumAndroidDriver                                                                    │
+└───────────────────────────────────────────┬────────────────────────────────────────────────────┘
+                                            │
+                       SQLite (var/testpilot.db) · var/evidence/ · demo-app/ (static)
+</code></pre>
+<h3>5.1 Data model (SQLAlchemy)</h3>
+<ul>
+<li><code>Project</code> — name, slug, platform, package_name, app_version, target_url, config JSON, archived.</li>
+<li><code>Requirement</code> — project_id, key (<code>REQ-001</code>), title, story, acceptance_criteria[], type
+(functional/non-functional), risk (low/med/high/critical), status, ambiguity_flags[], assumptions[].</li>
+<li><code>Screen</code> — project_id, signature (hash), title, activity, hierarchy JSON, screenshot_path,
+visit_count, depth, transitions[].</li>
+<li><code>TestCase</code> — project_id, key, title, description, requirement_ids[], feature, category,
+technique, priority, risk_level, preconditions[], test_data JSON, steps[] (step/expected),
+expected_final, automation_feasible, device_requirements[], assumptions[], review_status
+(draft/approved/rejected), evidence_requirements[].</li>
+<li><code>EdgeCase</code> — project_id, key, title, category, risk, rationale, impact, probability,
+proposed_test, automation_feasible, requirement_ids[], assumptions[], status, risk_score.</li>
+<li><code>WorkflowRun</code> — project_id, status (queued/running/paused/awaiting_approval/completed/failed/
+cancelled), current_node, state JSON (checkpoint), budget JSON, started/finished, error.</li>
+<li><code>NodeRun</code> — workflow_id, node, attempt, status, input/output JSON, tokens, duration, error.</li>
+<li><code>ExecutionRun</code> — project_id, workflow_id, device JSON, app_version, selection JSON
+(<code>{&quot;mode&quot;: &quot;all_approved&quot;}</code> or explicit test IDs), status, started/finished, summary JSON.</li>
+<li><code>TestResult</code> — execution_id, test_case_id, attempt, status (passed/failed/blocked/skipped/error/
+not_run), duration_ms, failure_category, failure_summary, evidence JSON, first_attempt BOOL.</li>
+<li><code>StepResult</code> — test_result_id, index, action, status, expected, actual, screenshot_path, log.</li>
+<li><code>Defect</code> — project_id, key, summary, description, severity, priority, environment JSON,
+steps[], expected, actual, reproducibility, evidence[], test_case_id, requirement_ids[],
+root_cause, confidence, next_action, status (open/triaged/closed),
+adjudication (pending/confirmed/rejected/duplicate), duplicate_of.</li>
+<li><code>MetricSnapshot</code> — project_id, execution_id, computed_at, metrics JSON (immutable record).</li>
+<li><code>ProviderConfig</code> — name, kind, base_url, model, temperature, max_tokens, enabled, is_default,
+budget JSON. <strong>No key column</strong>; keys resolve from env at call time.</li>
+<li><code>BenchmarkDefect</code> — demo-app ground truth: key, feature, severity, detection_signal.</li>
+</ul>
+<h3>5.2 Workflow engine</h3>
+<p>A small, typed, persisted DAG runner (<code>WorkflowGraph</code>) with a LangGraph-compatible node contract:</p>
+<pre><code class="language-python">class Node(Protocol):
+    name: str
+    def run(self, ctx: WorkflowContext) -&gt; NodeResult: ...
+</code></pre>
+<p>Why not LangGraph itself in v0.1: the prototype must persist checkpoints in our own schema,
+resume after process death, pause indefinitely at a human gate, and be unit-testable without an
+LLM. That is ~200 lines of explicit state machine, versus a framework whose persistence layer we
+would have to replace anyway. The graph definition and node I/O are shaped so a LangGraph adapter
+can wrap the same nodes later; this is recorded as an ADR with the trade-off.</p>
+<p>Guarantees:</p>
+<ul>
+<li>Every node transition writes a checkpoint (<code>WorkflowRun.state</code>) in the same transaction as its
+<code>NodeRun</code> output.</li>
+<li><code>pause</code>, <code>resume</code>, <code>cancel</code> are API actions; cancel stops at the next node boundary.</li>
+<li>Approval nodes create an <code>approval</code> checkpoint; no downstream node runs until a decision exists.</li>
+<li><code>make demo</code> runs with an explicit <code>--auto-approve</code> flag recorded in the run audit trail. Gates are
+never silently bypassed: the decision is persisted as <code>{&quot;actor&quot;: &quot;demo-script&quot;, &quot;scope&quot;: &quot;all&quot;}</code>
+and the UI labels the run &quot;auto-approved (demo)&quot;. Interactive runs always stop at the gate.</li>
+<li>Budgets (<code>max_llm_calls</code>, <code>max_tokens</code>, <code>max_exploration_steps</code>, <code>max_retries</code>) are enforced in
+the context before each node and LLM call; exceeding them pauses with a reason.</li>
+<li>Node retries use bounded exponential backoff for transient provider/driver errors only.</li>
+</ul>
+<h3>5.3 Agent contracts</h3>
+<p>Every agent: Pydantic input → Pydantic output, <code>schema_version</code>, <code>assumptions[]</code>, <code>confidence</code>
+where relevant. LLM-backed agents call <code>llm.structured(schema, system, user)</code>; the mock provider
+produces deterministic, rule-derived output from the screen map/requirements so the pipeline runs
+offline. Failure of validation → bounded retry with the validation error appended → node error.</p>
+<p>The mock provider is not a stub that returns canned JSON for one demo. It derives outputs from
+inputs (e.g., requirements text → boundary cases; screen map → navigation tests), so changing the
+demo app or requirements changes the generated tests. This keeps tests meaningful offline.</p>
+<p>Its rules are aware of the benchmark storefront&#39;s feature vocabulary (login, cart, checkout) because
+offline defect detection requires domain rules — it is a <strong>demo-aware but input-derived</strong> generator,
+not a general natural-language test engine, and it makes no such claim. Recall target: reliably
+detect <strong>at least 3 of 5</strong> seeded defects via deterministic assertions, with recall and precision
+reported honestly rather than tuned to 100%.</p>
+<h3>5.4 Execution and evidence</h3>
+<p><code>DeviceDriver</code> protocol (sync, small): <code>launch</code>, <code>hierarchy</code>, <code>screenshot</code>, <code>tap</code>, <code>type</code>,
+<code>swipe</code>, <code>back</code>, <code>wait_for</code>, <code>background</code>, <code>restart</code>, <code>logs</code>, <code>close</code>.</p>
+<ul>
+<li><code>PlaywrightWebDriver</code> — real Chromium, accessibility-tree mapping to a normalized node tree,
+screenshots to <code>var/evidence/</code>.</li>
+<li><code>FakeAndroidDriver</code> — deterministic state machine over a fixture app graph; supports rotation,
+background/foreground, permission denial, offline; used by tests and &quot;Android (simulated)&quot; runs.</li>
+<li><code>AppiumAndroidDriver</code> — real Appium/UiAutomator2 calls (<code>find_element</code> by accessibility id /
+resource-id, actions, logcat via adb). Marked <code>requires: [adb, appium, device]</code>; not executed in
+the default demo.</li>
+</ul>
+<p><strong>Exploration.</strong> The crawler is real: it drives Chromium against <code>/demo</code>, captures an
+accessibility snapshot and screenshot per screen, normalizes a UI signature, records transitions,
+and dedupes states. It is bounded by <code>max_exploration_steps</code> and depth. The MockProvider consumes
+this crawl (real screens and elements) rather than a fixture map. Because the crawler needs the
+driver, the driver and demo app are built before the analysis agents.</p>
+<p>Step DSL (allowlisted): <code>launch_app</code>, <code>find_element</code>, <code>tap</code>, <code>enter_text</code>, <code>swipe</code>, <code>press_back</code>,
+<code>wait_for_element</code>, <code>assert_visible</code>, <code>assert_text</code>, <code>assert_equals</code>, <code>capture_screenshot</code>,
+<code>background_app</code>, <code>restart_app</code>. Unknown actions are rejected before execution. Destructive
+actions (purchase, delete account, external send) require an explicit approval flag on the run.</p>
+<p>Each approved test stores its DSL program in <code>TestCase.automation</code> (JSON). AutomationSmith also
+emits a readable Pytest snippet rendered on demand at <code>GET /api/v1/tests/{id}/code</code>; the snippet is
+never persisted, never executed by the server, and is labeled &quot;generated artifact, review before
+use.&quot;</p>
+<p>Execution rules:</p>
+<ul>
+<li>One browser/device session per run, closed in <code>finally</code>.</li>
+<li>Per-step timeout and per-test timeout; retries recorded as separate <code>TestResult.attempt</code> rows.</li>
+<li>Original failure evidence is never overwritten; a retry pass sets <code>first_attempt=False</code> and
+marks the test a flake candidate.</li>
+<li>Screenshots captured on failure and at assertion steps; console/logcat captured per test.</li>
+</ul>
+<h3>5.5 Failure investigation</h3>
+<p>Deterministic signals first: step status, expected/actual, HTTP/console errors, missing locator,
+timeout, retry outcome, environment health. Heuristics map signals to a category with a confidence
+band; the LLM may add a narrative but cannot change the category or invent evidence. The taxonomy is
+fixed (enum, seeded into docs and UI filters):</p>
+<ol>
+<li><code>suspected_app_defect</code></li>
+<li><code>confirmed_requirement_violation</code></li>
+<li><code>automation_defect</code></li>
+<li><code>locator_issue</code></li>
+<li><code>environment_failure</code></li>
+<li><code>test_data_issue</code></li>
+<li><code>network_issue</code></li>
+<li><code>potential_flaky_test</code></li>
+<li><code>requirement_ambiguity</code></li>
+<li><code>unknown</code></li>
+</ol>
+<p>A bounded reproduction attempt is allowed only for <code>suspected_app_defect</code> with confidence ≥ medium
+and is budget- and retry-capped.</p>
+<h3>5.6 Metrics engine</h3>
+<p>Pure functions over query results, with formula docstrings and tests:</p>
+<ul>
+<li><code>pass_rate = passed / (passed + failed)</code>; denominator shown; <code>None</code> when 0; blocked/skipped/
+error/not_run reported separately.</li>
+<li><code>first_attempt_pass_rate = first-attempt passes / completed first attempts</code>.</li>
+<li><code>completion_rate = terminal results / scheduled</code>; terminal = passed, failed, blocked, skipped,
+error (documented). <code>scheduled</code> is the number of tests the run&#39;s selection resolved to at start,
+persisted on the run, so later test edits cannot move the denominator.</li>
+<li><code>requirements_coverage = requirements with ≥1 approved test / requirements</code>.</li>
+<li><code>requirements_execution_coverage = requirements with ≥1 executed test / requirements</code>.</li>
+<li><code>automation_coverage = approved automated / approved tests</code>.</li>
+<li><code>screen_coverage = visited screens / known screens</code>; when total unknown, report discovered
+count + depth instead (never claim 100%).</li>
+<li><code>flake_rate = inconsistent outcomes / tests with ≥2 comparable attempts × 100</code>.</li>
+<li><code>recall = seeded defects detected / seeded defect count</code> (only with ground truth).</li>
+<li><code>precision = confirmed valid defects / adjudicated unique reports</code>, where &quot;adjudicated&quot; means a
+human set <code>adjudication</code> to confirmed/rejected (duplicates collapse into the original). Reports
+that remain <code>pending</code> are excluded and counted separately; when nothing is adjudicated the metric
+is <code>None</code> with an explanatory empty state, never a fabricated number.</li>
+<li>Plus duration, token, agent-time, severity distribution, trends, edge-case funnel.</li>
+<li>Release readiness: configurable rules; a critical open defect always blocks &quot;ready&quot;, regardless
+of pass rate (tested).</li>
+<li>Duplicate results collapse by (test_case, attempt) before aggregation.</li>
+</ul>
+<h3>5.7 Provider layer</h3>
+<p><code>LLMProvider.complete(...)</code> + <code>structured(schema, ...)</code> returning <code>LLMResult{data, usage, model, latency_ms}</code>. Implementations: <code>MockProvider</code>, <code>OpenAICompatibleProvider</code> (covers OpenAI, NVIDIA,
+OpenRouter, local OpenAI-compatible), <code>GeminiProvider</code>, <code>OllamaProvider</code>. Cross-cutting:
+per-call timeout, exponential backoff with jitter on 429/5xx, rate-limit accounting, token/cost
+budget, response-schema validation, fallback provider chain, capability detection (structured
+output support, max context) with graceful degradation.</p>
+<p>Keys: <code>TESTPILOT_OPENAI_API_KEY</code>, <code>TESTPILOT_GEMINI_API_KEY</code>, <code>TESTPILOT_OPENROUTER_API_KEY</code>,
+<code>TESTPILOT_OLLAMA_HOST</code>, etc. The API exposes only <code>has_key: bool</code>.</p>
+<h3>5.8 Demo app and benchmark</h3>
+<p><code>demo-app/</code> is a small storefront (login → catalog → product → cart → checkout → orders) built as
+static HTML/JS served at <code>/demo</code>. It contains <strong>five seeded defects</strong> (e.g., password length
+accepted below requirement, shipping excluded from total, empty coupon accepted, order date
+misformatted, emoji in search throws). <code>demo-app/ground-truth.json</code> is served at a non-linked path
+and defines the benchmark set for recall/precision. The requirements for the demo project are
+seeded in <code>seed.py</code>, including deliberate ambiguities (lockout policy, session persistence) so the
+Requirements Analyst has something real to flag.</p>
+<h3>5.9 Frontend</h3>
+<ul>
+<li>React 19 + TypeScript + Vite; Tailwind with a token-based design system; local accessible
+components (button, card, badge, table, tabs, dialog, select, toast, skeleton) in the Linear/GitHub
+spirit without copying branding. Radix primitives where behavior is complex.</li>
+<li>TanStack Query for server state, React Router for routes, Recharts for trends.</li>
+<li>Pages: Overview, Projects, Explorer (screen map + element inspector + exploration evidence),
+Requirements (traceability matrix), Tests (filter/search/edit/approve/reject/export/execute),
+Edge Case Lab, Executions (run timeline, step evidence viewer, screenshots), Defects (report
+detail, duplicate hint, export), Settings (provider/model, budgets, release rules).</li>
+<li>Every empty/error/loading state designed; no fabricated data; dark and light themes.</li>
+</ul>
+<h3>5.10 Security and safety</h3>
+<ul>
+<li>No secrets in repo or DB; <code>.env.example</code> only; startup fails closed on obviously unsafe settings.</li>
+<li>Uploaded APKs: size/type limits, hashed filename, stored under <code>var/uploads/</code>, never executed.</li>
+<li>All filesystem paths derived server-side; evidence served read-only from one root.</li>
+<li>Action allowlist; destructive operations require approval; no shell execution from generated code.</li>
+<li>Generated Python scripts are shown/downloadable but never executed by the server.</li>
+<li>CORS restricted to configured origins; request IDs + structured logs; error responses omit internals.</li>
+<li>Dependency scanning (pip-audit/npm audit) in CI, non-blocking advisory job.</li>
+</ul>
+<h3>5.11 Observability</h3>
+<p>structlog JSON logs with request/run/node IDs; <code>/healthz</code> and <code>/readyz</code>; per-node timings and token
+usage persisted; run event stream via SSE for live UI updates (with polling fallback).</p>
+<h3>5.12 Testing strategy</h3>
+<ul>
+<li><strong>Backend unit:</strong> metrics (all documented edge cases), risk scoring, provider retry/budget with a
+fake transport, step-DSL validation, failure classifier, workflow transitions and checkpoint
+resume, duplicate collapse.</li>
+<li><strong>Backend integration:</strong> API via <code>httpx.AsyncClient</code>, SQLite temp DB, seeded demo project,
+full workflow with MockProvider + Playwright driver against the demo app (marks <code>@slow</code>).</li>
+<li><strong>Driver contract tests:</strong> same suite runs against PlaywrightWebDriver and FakeAndroidDriver.</li>
+<li><strong>Frontend:</strong> Vitest for formatters/filters/status mapping; component tests for key views.</li>
+<li><strong>E2E:</strong> Playwright Test against the built app (overview renders, run detail shows evidence).</li>
+<li><strong>Verification record:</strong> <code>docs/verification.md</code> with commands, outputs, screenshot links.</li>
+</ul>
+<h2>6. Milestones (planned in detail after approval)</h2>
+<ol>
+<li><strong>M0 Skeleton &amp; guardrails</strong> — monorepo, config, DB, health, lint/format/type-check, CI,
+pre-commit, <code>.env.example</code>.</li>
+<li><strong>M1 Domain &amp; API</strong> — models, schemas, CRUD, seed demo requirements, OpenAPI, error model.</li>
+<li><strong>M2 Demo app, drivers, evidence plumbing</strong> — seeded-defect storefront, <code>DeviceDriver</code> protocol,
+Playwright driver, FakeAndroid driver, Appium adapter skeleton, screenshots/console capture,
+<strong>real crawler</strong> + screen map.</li>
+<li><strong>M3 Providers &amp; workflow engine</strong> — mock provider, OpenAI-compatible/Gemini/Ollama adapters,
+budgets/retries, checkpoint-resume, pause/cancel, approval gates, auto-approve audit.</li>
+<li><strong>M4 Analysis agents</strong> — requirements, test design, edge cases, risk ranking over crawled data;
+validation and deterministic mock outputs.</li>
+<li><strong>M5 Execution</strong> — DSL compiler, allowlisted executor, retries as separate attempts, evidence,
+driver contract tests.</li>
+<li><strong>M6 Intelligence</strong> — failure investigation, bug reports, duplicate hints, adjudication,
+metrics engine + release readiness rules.</li>
+<li><strong>M7 Dashboard</strong> — all nine pages, charts, run detail/evidence viewer, live updates, exports,
+dark/light, responsive states.</li>
+<li><strong>M8 Hardening &amp; delivery</strong> — Docker Compose, docs (README, architecture, ADRs, metrics,
+security, roadmap, verification), screenshots, demo script, final end-to-end verification.</li>
+</ol>
+<p><strong>If time runs short, the sacrifice order is:</strong> provider breadth → docs depth → dashboard polish →
+extra metrics → edge-case breadth → <strong>never</strong> execution evidence, workflow correctness, or metric
+honesty. A smaller dashboard showing one <em>real</em> run beats nine pages of mock data.</p>
+<h2>7. Decisions made by the builder (correct me if wrong)</h2>
+<ol>
+<li><strong>Location</strong> <code>~/projects/testpilot-ai</code>, new git repo, default branch <code>main</code>.</li>
+<li><strong>Custom graph runner</strong> instead of LangGraph at runtime (ADR-0001), LangGraph-shaped nodes.</li>
+<li><strong>No auth</strong>; documented as local-first single-user prototype.</li>
+<li><strong>APK intake</strong> stores and fingerprints the file; package name is user-supplied or read via
+<code>aapt2</code>/<code>apkanalyzer</code> when present. No binary manifest parser in v0.1.</li>
+<li><strong>Demo app is a web storefront</strong>, not a bundled Android APK, because it must run here; Android
+runs are labeled simulated and use the same DSL.</li>
+<li><strong>SQLite default, Postgres supported by config</strong>, no deployed Postgres.</li>
+<li><strong>Mock provider is deterministic and input-derived</strong>, default in CI and demo.</li>
+<li><strong>No paid services required</strong>; Ollama optional.</li>
+<li><strong>Demo approval</strong> is an explicit, audited <code>--auto-approve</code> (demo script only); interactive runs
+stop at the gate.</li>
+<li><strong>Failure taxonomy</strong> is the fixed ten-category enum listed in §5.5.</li>
+<li><strong>Run selection</strong> is explicit (<code>all_approved</code> or test IDs) and the scheduled count is snapshotted
+at run start.</li>
+<li><strong>Report precision</strong> requires human adjudication; pending reports are excluded and shown as
+such. No demo-time auto-adjudication.</li>
+<li><strong>CI</strong> ships as a workflow file with locally verified green results; no GitHub remote is assumed.</li>
+<li><strong>Cut priority</strong> when time is tight follows §6.</li>
+</ol>
+<h2>8. What is left to the builder</h2>
+<p>File layout inside the monorepo, component decomposition, exact heuristics/thresholds, seed data
+copy, chart selection, copywriting, Docker/CI specifics, and the fine-grained task order — all
+settled in the implementation plan.</p>
+<h2>9. Definition of done for the prototype</h2>
+<ul>
+<li><code>make bootstrap &amp;&amp; make dev</code> starts API + UI; <code>make demo</code> seeds the benchmark project and runs the
+full workflow with an audited <code>--auto-approve</code>, producing at least <strong>3 of 5</strong> seeded defects
+detected and a populated dashboard.</li>
+<li>Precision is <code>None</code> until reports are adjudicated, and the UI explains why; recall is computed only
+against the seeded ground truth.</li>
+<li>Backend tests, frontend tests, lint, type-check, and build all pass locally and in CI config.</li>
+<li>README contains architecture, quickstart, screenshots, metric formulas, security notes, and an
+explicit &quot;what is real vs simulated&quot; section.</li>
+<li>No secret, no fabricated metric, and no unreviewed generated script execution.</li>
+</ul>
+
+</main></body></html>
