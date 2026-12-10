@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Northwind Store — Orders</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body data-page="orders">
+    <header class="header">
+      <div class="brand">Northwind <span>Store</span></div>
+      <nav class="nav" data-testid="nav"></nav>
+    </header>
+    <main>
+      <h1>Order history</h1>
+      <div class="panel">
+        <table>
+          <thead><tr><th>Order</th><th>Date</th><th>Total</th></tr></thead>
+          <tbody>
+            <tr>
+              <td>#NW-1042</td>
+              <td data-testid="order-date">12/10/2026</td>
+              <td>$47.00</td>
+            </tr>
+            <tr>
+              <td>#NW-1039</td>
+              <td data-testid="order-date">11/28/2026</td>
+              <td>$25.00</td>
+            </tr>
+          </tbody>
+        </table>
+        <p class="chip">Dates shown in the storefront locale</p>
+      </div>
+    </main>
+    <script src="app.js"></script>
+  </body>
+</html>

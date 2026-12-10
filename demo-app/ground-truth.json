@@ -1,0 +1,37 @@
+[
+  {
+    "key": "D1",
+    "feature": "auth",
+    "severity": "high",
+    "detection_signal": "Login accepts a 7-character password although the password policy requires at least 8.",
+    "description": "Password policy bypass: lengths 6-7 are accepted."
+  },
+  {
+    "key": "D2",
+    "feature": "cart",
+    "severity": "high",
+    "detection_signal": "Cart total equals subtotal and omits the 5.00 shipping fee.",
+    "description": "Order total undercharges every cart with items."
+  },
+  {
+    "key": "D3",
+    "feature": "checkout",
+    "severity": "medium",
+    "detection_signal": "Applying an empty discount code shows no validation error.",
+    "description": "Missing validation feedback for empty coupon."
+  },
+  {
+    "key": "D4",
+    "feature": "orders",
+    "severity": "low",
+    "detection_signal": "Order dates render as MM/DD/YYYY instead of the required ISO YYYY-MM-DD.",
+    "description": "Locale date format violates the API/reporting contract."
+  },
+  {
+    "key": "D5",
+    "feature": "search",
+    "severity": "medium",
+    "detection_signal": "Submitting an emoji search throws and leaves the results area empty.",
+    "description": "Unicode robustness failure in search."
+  }
+]

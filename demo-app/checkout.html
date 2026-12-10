@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Northwind Store — Checkout</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body data-page="checkout">
+    <header class="header">
+      <div class="brand">Northwind <span>Store</span></div>
+      <nav class="nav" data-testid="nav"></nav>
+    </header>
+    <main>
+      <h1>Checkout</h1>
+      <div class="panel stack">
+        <div>
+          <label for="coupon">Discount code</label>
+          <div class="row">
+            <div><input id="coupon" data-testid="coupon" placeholder="Optional" /></div>
+            <button type="button" data-testid="coupon-apply">Apply</button>
+          </div>
+          <p class="error" data-testid="coupon-error" role="alert"></p>
+          <p class="success" data-testid="coupon-status"></p>
+        </div>
+        <div>
+          <button class="primary" type="button" data-testid="checkout-submit">Place order</button>
+          <p class="success" data-testid="checkout-success" role="status"></p>
+        </div>
+      </div>
+    </main>
+    <script src="app.js"></script>
+  </body>
+</html>

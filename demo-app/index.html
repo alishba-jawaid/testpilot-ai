@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Northwind Store — Sign in</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body data-page="login">
+    <header class="header">
+      <div class="brand">Northwind <span>Store</span></div>
+      <nav class="nav" data-testid="nav"></nav>
+    </header>
+    <main>
+      <h1>Sign in</h1>
+      <p class="lede">Demo storefront used by the TestPilot AI benchmark.</p>
+      <div class="panel" style="max-width: 420px">
+        <form data-testid="login-form" class="stack" novalidate>
+          <div>
+            <label for="email">Email</label>
+            <input id="email" name="email" type="email" data-testid="email" autocomplete="username" />
+          </div>
+          <div>
+            <label for="password">Password</label>
+            <input id="password" name="password" type="password" data-testid="password" autocomplete="current-password" />
+          </div>
+          <div class="error" data-testid="login-error" role="alert" aria-live="polite"></div>
+          <button class="primary" type="submit" data-testid="login-submit">Sign in</button>
+          <p class="muted" style="font-size: 13px">Demo account: demo@testpilot.dev / demo1234</p>
+        </form>
+      </div>
+    </main>
+    <script src="app.js"></script>
+  </body>
+</html>
