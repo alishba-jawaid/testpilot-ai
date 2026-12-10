@@ -94,9 +94,7 @@ class LLMClient:
         reason = self.budget.exhausted()
         if reason:
             raise BudgetExceeded(reason)
-        result = self.provider.structured(
-            schema, system=system, user=user, max_tokens=max_tokens
-        )
+        result = self.provider.structured(schema, system=system, user=user, max_tokens=max_tokens)
         self.budget.spend(result.usage)
         self.usage_total += result.usage.total
         return result

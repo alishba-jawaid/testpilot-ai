@@ -3,6 +3,7 @@
 It is deliberately demo-aware: the benchmark storefront needs domain rules to produce
 executable tests offline. It makes no claim of generalising to arbitrary applications.
 """
+
 from __future__ import annotations
 
 import json
@@ -23,15 +24,13 @@ from ..agents.schemas import (
     TestDesignOutput,
     TestDraft,
 )
-from .base import Capabilities, LLMProvider, LLMResult, Usage
+from .base import Capabilities, LLMResult, Usage
 
 T = TypeVar("T", bound=BaseModel)
 
 
 def _steps(*items: tuple[str, str | None, str | None, str | None]) -> list[StepDraft]:
-    return [
-        StepDraft(action=a, target=t, value=v, expected=e) for a, t, v, e in items
-    ]
+    return [StepDraft(action=a, target=t, value=v, expected=e) for a, t, v, e in items]
 
 
 def _login_tests() -> list[TestDraft]:
@@ -346,22 +345,120 @@ def _build_requirements(payload: dict[str, Any]) -> dict[str, Any]:
 
 def _build_edge_cases(payload: dict[str, Any]) -> dict[str, Any]:
     cases = [
-        ("EC-001", "Whitespace-only email", "input", "REQ-001", 0.7, "Trimmed input still bypasses validation."),
-        ("EC-002", "Maximum-length email (254 chars)", "input", "REQ-001", 0.5, "Storage or validation truncation."),
-        ("EC-003", "Duplicate email registration", "input", "REQ-001", 0.6, "Unique-account invariant."),
-        ("EC-004", "Unicode and emoji in search", "input", "REQ-006", 0.9, "Grapheme handling throws."),
-        ("EC-005", "Rapid repeated login taps", "mobile", "REQ-001", 0.65, "Duplicate session creation."),
-        ("EC-006", "Screen rotation on checkout", "mobile", "REQ-004", 0.55, "State loss on configuration change."),
-        ("EC-007", "App backgrounded during checkout", "mobile", "REQ-003", 0.6, "Cart state lost or stale."),
-        ("EC-008", "Offline search then reconnect", "mobile", "REQ-006", 0.7, "Recovery path never resolves."),
-        ("EC-009", "Android back button after payment", "mobile", "REQ-003", 0.6, "Re-entering a completed order."),
-        ("EC-010", "Permission denied for storage", "mobile", "REQ-004", 0.5, "Unhandled denial path."),
-        ("EC-011", "Session expires mid-checkout", "integration", "REQ-001", 0.75, "Silent failure on expired session."),
-        ("EC-012", "Duplicate payment callback", "integration", "REQ-003", 0.8, "Double charge risk."),
-        ("EC-013", "Slow network during coupon apply", "integration", "REQ-004", 0.6, "Double submit / stale UI."),
+        (
+            "EC-001",
+            "Whitespace-only email",
+            "input",
+            "REQ-001",
+            0.7,
+            "Trimmed input still bypasses validation.",
+        ),
+        (
+            "EC-002",
+            "Maximum-length email (254 chars)",
+            "input",
+            "REQ-001",
+            0.5,
+            "Storage or validation truncation.",
+        ),
+        (
+            "EC-003",
+            "Duplicate email registration",
+            "input",
+            "REQ-001",
+            0.6,
+            "Unique-account invariant.",
+        ),
+        (
+            "EC-004",
+            "Unicode and emoji in search",
+            "input",
+            "REQ-006",
+            0.9,
+            "Grapheme handling throws.",
+        ),
+        (
+            "EC-005",
+            "Rapid repeated login taps",
+            "mobile",
+            "REQ-001",
+            0.65,
+            "Duplicate session creation.",
+        ),
+        (
+            "EC-006",
+            "Screen rotation on checkout",
+            "mobile",
+            "REQ-004",
+            0.55,
+            "State loss on configuration change.",
+        ),
+        (
+            "EC-007",
+            "App backgrounded during checkout",
+            "mobile",
+            "REQ-003",
+            0.6,
+            "Cart state lost or stale.",
+        ),
+        (
+            "EC-008",
+            "Offline search then reconnect",
+            "mobile",
+            "REQ-006",
+            0.7,
+            "Recovery path never resolves.",
+        ),
+        (
+            "EC-009",
+            "Android back button after payment",
+            "mobile",
+            "REQ-003",
+            0.6,
+            "Re-entering a completed order.",
+        ),
+        (
+            "EC-010",
+            "Permission denied for storage",
+            "mobile",
+            "REQ-004",
+            0.5,
+            "Unhandled denial path.",
+        ),
+        (
+            "EC-011",
+            "Session expires mid-checkout",
+            "integration",
+            "REQ-001",
+            0.75,
+            "Silent failure on expired session.",
+        ),
+        (
+            "EC-012",
+            "Duplicate payment callback",
+            "integration",
+            "REQ-003",
+            0.8,
+            "Double charge risk.",
+        ),
+        (
+            "EC-013",
+            "Slow network during coupon apply",
+            "integration",
+            "REQ-004",
+            0.6,
+            "Double submit / stale UI.",
+        ),
         ("EC-014", "Font scaling at 200%", "mobile", "REQ-002", 0.4, "Clipped validation text."),
         ("EC-015", "Locale change to RTL", "mobile", "REQ-005", 0.45, "Date rendering/layout."),
-        ("EC-016", "Empty coupon submitted twice", "integration", "REQ-004", 0.55, "Duplicate validation state."),
+        (
+            "EC-016",
+            "Empty coupon submitted twice",
+            "integration",
+            "REQ-004",
+            0.55,
+            "Duplicate validation state.",
+        ),
     ]
     edge_cases = [
         EdgeCaseDraft(
@@ -401,19 +498,30 @@ def _build_risk(payload: dict[str, Any]) -> dict[str, Any]:
     ranking.sort(key=lambda item: -item.score)
     return RiskOutput(
         ranking=ranking,
-        release_gate={"blocking_requirements": ["REQ-001", "REQ-003"], "policy": "critical defects block release"},
+        release_gate={
+            "blocking_requirements": ["REQ-001", "REQ-003"],
+            "policy": "critical defects block release",
+        },
     ).model_dump()
 
 
 def _build_automation(payload: dict[str, Any]) -> dict[str, Any]:
     test = payload.get("test", {})
     program = [StepDraft(**step) for step in test.get("steps", [])]
-    lines = ["import pytest", "", "", "def test_generated():", "    # generated artifact: review before use"]
+    lines = [
+        "import pytest",
+        "",
+        "",
+        "def test_generated():",
+        "    # generated artifact: review before use",
+    ]
     lines += [f"    # {s.action} {s.target or ''} {s.value or ''}".rstrip() for s in program]
     return AutomationOutput(
         program=program,
         pytest_snippet="\n".join(lines),
-        assumptions=["Generated code is an artifact; the server executes only the allowlisted DSL."],
+        assumptions=[
+            "Generated code is an artifact; the server executes only the allowlisted DSL."
+        ],
     ).model_dump()
 
 
@@ -457,4 +565,3 @@ class MockProvider:
             model=self.model,
             latency_ms=int((time.perf_counter() - started) * 1000),
         )
-

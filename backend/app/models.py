@@ -27,6 +27,7 @@ class Base(DeclarativeBase):
 
 
 class RunStatus(str, enum.Enum):
+    __test__ = False
     QUEUED = "queued"
     RUNNING = "running"
     PAUSED = "paused"
@@ -37,6 +38,7 @@ class RunStatus(str, enum.Enum):
 
 
 class TestStatus(str, enum.Enum):
+    __test__ = False
     PASSED = "passed"
     FAILED = "failed"
     BLOCKED = "blocked"
@@ -304,6 +306,7 @@ class ExecutionRun(Base):
 
 
 class TestResult(Base):
+    __test__ = False
     __tablename__ = "test_results"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)

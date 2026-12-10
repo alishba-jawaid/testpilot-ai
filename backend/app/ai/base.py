@@ -79,5 +79,9 @@ class Budget:
         return None
 
     def snapshot(self) -> dict[str, int]:
-        return {"calls": self.calls, "tokens": self.tokens, "max_calls": self.max_calls,
-                "max_tokens": self.max_tokens}
+        return {
+            "calls": self.calls,
+            "tokens": self.tokens,
+            "max_calls": self.max_calls,
+            "max_tokens": self.max_tokens,
+        }

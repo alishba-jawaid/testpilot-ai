@@ -3,11 +3,11 @@ import json
 import httpx
 import pytest
 
+from app.agents.schemas import TestDesignOutput
 from app.ai.base import Budget, BudgetExceeded, ConfigurationError
 from app.ai.factory import LLMClient, build_provider
 from app.ai.mock import MockProvider
 from app.ai.openai_compat import OpenAICompatibleProvider
-from app.agents.schemas import TestDesignOutput
 
 
 def test_mock_provider_is_deterministic() -> None:

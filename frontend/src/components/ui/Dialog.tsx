@@ -8,6 +8,10 @@ import { Button } from "./Button";
 const FOCUSABLE =
   'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
+// Track stacked dialogs so Escape closes only the topmost and scroll lock is
+// restored only when the last dialog closes.
+const dialogStack: string[] = [];
+
 export interface DialogProps {
   open: boolean;
   onClose: () => void;
@@ -37,14 +41,16 @@ export function Dialog({
 }: DialogProps) {
   const titleId = useId();
   const descId = useId();
+  const dialogId = useId();
   const panelRef = useRef<HTMLDivElement>(null);
   const previouslyFocused = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     if (!open) return;
     previouslyFocused.current = document.activeElement as HTMLElement | null;
+    dialogStack.push(dialogId);
     const { body } = document;
-    const previousOverflow = body.style.overflow;
+    const wasLocked = body.style.overflow === "hidden";
     body.style.overflow = "hidden";
 
     const panel = panelRef.current;
@@ -56,6 +62,7 @@ export function Dialog({
     const timer = window.setTimeout(focusFirst, 0);
 
     function onKeyDown(event: KeyboardEvent) {
+      if (dialogStack[dialogStack.length - 1] !== dialogId) return;
       if (event.key === "Escape") {
         event.stopPropagation();
         onClose();
@@ -85,10 +92,12 @@ export function Dialog({
     return () => {
       window.clearTimeout(timer);
       document.removeEventListener("keydown", onKeyDown, true);
-      body.style.overflow = previousOverflow;
+      const index = dialogStack.lastIndexOf(dialogId);
+      if (index !== -1) dialogStack.splice(index, 1);
+      if (dialogStack.length === 0 && !wasLocked) body.style.overflow = "";
       previouslyFocused.current?.focus?.();
     };
-  }, [open, onClose]);
+  }, [open, onClose, dialogId]);
 
   if (!open) return null;
 

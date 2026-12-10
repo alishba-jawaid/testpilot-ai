@@ -115,13 +115,32 @@ def seed_demo(db: Session, *, base_url: str | None = None) -> Project:
             platform="web",
             app_version="1.4.0",
             target_url=base_url or settings.demo_base_url,
-            config={"benchmark": True, "seeded_defects": 5},
+            config={
+                "benchmark": True,
+                "seeded_defects": 5,
+                "dynamic_test_ids": [
+                    "cart-empty",
+                    "cart-subtotal",
+                    "cart-shipping",
+                    "cart-total",
+                    "coupon-status",
+                    "coupon-error",
+                    "checkout-success",
+                    "search-results",
+                    "home",
+                ],
+            },
         )
         db.add(project)
         db.flush()
 
-    existing = {key for (key,) in db.execute(select(Requirement.key).where(Requirement.project_id == project.id))}
-    for index, draft in enumerate(DEMO_REQUIREMENTS, start=1):
+    existing = {
+        key
+        for (key,) in db.execute(
+            select(Requirement.key).where(Requirement.project_id == project.id)
+        )
+    }
+    for draft in DEMO_REQUIREMENTS:
         if draft["key"] in existing:
             continue
         db.add(
@@ -138,7 +157,12 @@ def seed_demo(db: Session, *, base_url: str | None = None) -> Project:
             )
         )
 
-    known = {key for (key,) in db.execute(select(BenchmarkDefect.key).where(BenchmarkDefect.project_id == project.id))}
+    known = {
+        key
+        for (key,) in db.execute(
+            select(BenchmarkDefect.key).where(BenchmarkDefect.project_id == project.id)
+        )
+    }
     for item in load_ground_truth():
         if item["key"] in known:
             continue
