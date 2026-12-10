@@ -1,0 +1,16 @@
+.git
+.github
+.superpowers
+.venv
+backend/.venv
+backend/var
+frontend/node_modules
+frontend/dist
+node_modules
+var
+*.db
+*.sqlite3
+.env
+.env.*
+!.env.example
+docs/design-preview.html

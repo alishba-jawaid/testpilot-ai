@@ -2,7 +2,7 @@ SHELL := /bin/bash
 PY := backend/.venv/bin/python
 PIP := backend/.venv/bin/pip
 
-.PHONY: bootstrap backend-install web-install api web dev test test-backend test-frontend test-e2e lint migrate demo demo-api clean
+.PHONY: bootstrap backend-install web-install api web dev test test-backend test-frontend test-e2e lint migrate demo demo-api container-contract clean
 
 bootstrap: backend-install web-install
 
@@ -46,6 +46,9 @@ demo:
 
 demo-api:
 	cd backend && .venv/bin/uvicorn app.main:app --port 8000
+
+container-contract:
+	./scripts/test-container.sh
 
 clean:
 	rm -rf backend/.venv frontend/node_modules backend/var
