@@ -106,8 +106,8 @@ export function PassRateTrend({ trend }: { trend: Metrics["trend"] | null | unde
         </LineChart>
       </ResponsiveContainer>
       <ul className="sr-only">
-        {points.map((point) => (
-          <li key={point.date}>
+        {points.map((point, index) => (
+          <li key={`${point.date}-${index}`}>
             {formatTrendDate(point.date)}: pass rate {formatRate(point.pass_rate)},{" "}
             {formatCount(point.executed)} executed
           </li>

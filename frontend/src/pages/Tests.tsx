@@ -32,8 +32,10 @@ import { storeActiveWorkflowId } from "@/lib/workflowStorage";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
-import { Badge, RiskBadge, StatusBadge } from "@/components/ui/StatusBadge";
-import { Input, Select } from "@/components/ui/Input";
+import { Badge } from "@/components/ui/Badge";
+import { RiskBadge, StatusBadge } from "@/components/ui/StatusBadge";
+import { Input } from "@/components/ui/Input";
+import { Select } from "@/components/ui/Select";
 import { Tabs } from "@/components/ui/Tabs";
 import { Skeleton, TableSkeleton } from "@/components/ui/Skeleton";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -373,11 +375,21 @@ export function TestsPage() {
               {tests.map((test) => (
                 <TR
                   key={test.id}
+                  tabIndex={0}
                   className={cn(
-                    "cursor-pointer hover:bg-surface-2/50",
+                    "cursor-pointer hover:bg-surface-2/50 focus-visible:bg-surface-2/70",
                     selected.has(test.id) && "bg-accent-soft/30",
                   )}
                   onClick={() => setActive(test)}
+                  onKeyDown={(event) => {
+                    if (
+                      event.target === event.currentTarget &&
+                      (event.key === "Enter" || event.key === " ")
+                    ) {
+                      event.preventDefault();
+                      setActive(test);
+                    }
+                  }}
                 >
                   <TD onClick={(event) => event.stopPropagation()}>
                     <input

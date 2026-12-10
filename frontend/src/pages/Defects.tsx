@@ -26,8 +26,10 @@ import { formatCount } from "@/lib/format";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
-import { Badge, SeverityBadge, StatusBadge } from "@/components/ui/StatusBadge";
-import { Input, Select } from "@/components/ui/Input";
+import { Badge } from "@/components/ui/Badge";
+import { SeverityBadge, StatusBadge } from "@/components/ui/StatusBadge";
+import { Input } from "@/components/ui/Input";
+import { Select } from "@/components/ui/Select";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ErrorState, InlineError } from "@/components/ui/ErrorState";
@@ -306,11 +308,23 @@ export function DefectsPage() {
                 return (
                   <TR
                     key={defect.id}
-                    className="cursor-pointer hover:bg-surface-2/50"
+                    tabIndex={0}
+                    className="cursor-pointer hover:bg-surface-2/50 focus-visible:bg-surface-2/70"
                     onClick={() => {
                       setActive(defect);
                       setDecisionMessage(null);
                       setDecisionError(null);
+                    }}
+                    onKeyDown={(event) => {
+                      if (
+                        event.target === event.currentTarget &&
+                        (event.key === "Enter" || event.key === " ")
+                      ) {
+                        event.preventDefault();
+                        setActive(defect);
+                        setDecisionMessage(null);
+                        setDecisionError(null);
+                      }
                     }}
                   >
                     <TD>

@@ -4,6 +4,7 @@ import type {
   EdgeCase,
   Metrics,
   Project,
+  ProviderSettings,
   Requirement,
   Run,
   Screen,
@@ -11,7 +12,6 @@ import type {
   Workflow,
 } from "@/lib/types";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import type { UseQueryOptions } from "@tanstack/react-query";
 
 export const qk = {
   projects: ["projects"] as const,
@@ -99,14 +99,13 @@ export function useScreens(projectId: number | null) {
 export function useTests(
   projectId: number | null,
   filters: TestFilters,
-  options?: Partial<UseQueryOptions<Test[]>>,
+  options?: { enabled?: boolean },
 ) {
   return useQuery<Test[]>({
     queryKey: qk.tests(projectId ?? 0, filters),
     queryFn: async () => asList<Test>(await api.tests(projectId as number, filters)),
-    enabled: projectId !== null,
+    enabled: projectId !== null && (options?.enabled ?? true),
     staleTime: 15_000,
-    ...options,
   });
 }
 
@@ -182,7 +181,7 @@ export function useWorkflow(workflowId: number | null) {
 export function useProvider() {
   return useQuery({
     queryKey: qk.provider,
-    queryFn: async () => (await api.provider()) as import("@/lib/types").ProviderSettings,
+    queryFn: async () => (await api.provider()) as ProviderSettings,
     staleTime: 60_000,
   });
 }
@@ -307,9 +306,17 @@ export function useUpdateProvider() {
   const client = useQueryClient();
   return useMutation({
     mutationFn: async (body: Record<string, unknown>) =>
-      (await api.updateProvider(body)) as import("@/lib/types").ProviderSettings,
+      (await api.updateProvider(body)) as ProviderSettings,
     onSuccess: (settings) => {
-      client.setQueryData(qk.provider, settings);
+      client.setQueryData(qk.provider, (previous: ProviderSettings | undefined) => ({
+        ...previous,
+        ...settings,
+        // PUT is specified without has_key; preserve known key presence if absent.
+        has_key:
+          typeof settings.has_key === "boolean"
+            ? settings.has_key
+            : (previous?.has_key ?? false),
+      }));
     },
   });
 }

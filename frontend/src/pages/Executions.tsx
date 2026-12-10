@@ -30,8 +30,9 @@ import {
 } from "@/lib/runs";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Card } from "@/components/ui/Card";
-import { Badge, StatusBadge } from "@/components/ui/StatusBadge";
-import { Select } from "@/components/ui/Input";
+import { Badge } from "@/components/ui/Badge";
+import { StatusBadge } from "@/components/ui/StatusBadge";
+import { Select } from "@/components/ui/Select";
 import { TableSkeleton, Skeleton } from "@/components/ui/Skeleton";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ErrorState } from "@/components/ui/ErrorState";
@@ -43,7 +44,6 @@ import {
   TR,
   TH,
   TD,
-  TableEmpty,
 } from "@/components/ui/Table";
 
 const RUN_STATUS_OPTIONS = [

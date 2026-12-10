@@ -9,7 +9,7 @@ import {
   Bug,
   FlaskConical,
   PlayCircle,
-  RadarIcon,
+  Radar,
   Smartphone,
   Sparkles,
   Workflow as WorkflowIcon,
@@ -24,11 +24,11 @@ import {
   readActiveWorkflowId,
   storeActiveWorkflowId,
 } from "@/lib/workflowStorage";
-import { useSelectedProject } from "@/lib/project";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Card, CardBody, CardHeader } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
-import { Badge, StatusBadge } from "@/components/ui/StatusBadge";
+import { Badge } from "@/components/ui/Badge";
+import { StatusBadge } from "@/components/ui/StatusBadge";
 import { Skeleton, TableSkeleton } from "@/components/ui/Skeleton";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ErrorState } from "@/components/ui/ErrorState";
@@ -49,7 +49,6 @@ export function ProjectDetailPage() {
   const projectId = Number(id);
   const validId = Number.isInteger(projectId) && projectId > 0;
   const navigate = useNavigate();
-  const { setProjectId } = useSelectedProject();
   const projectQuery = useProject(validId ? projectId : null);
   const project = projectQuery.data;
   useDocumentTitle(project?.name ?? "Project");
@@ -133,7 +132,7 @@ export function ProjectDetailPage() {
               {project.platform === "android" ? (
                 <Smartphone className="h-3 w-3" aria-hidden="true" />
               ) : (
-                <RadarIcon className="h-3 w-3" aria-hidden="true" />
+                <Radar className="h-3 w-3" aria-hidden="true" />
               )}
               {project.platform}
             </Badge>

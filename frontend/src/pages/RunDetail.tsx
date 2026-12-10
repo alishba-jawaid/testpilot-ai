@@ -37,7 +37,8 @@ import {
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Card, CardBody, CardHeader } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
-import { Badge, StatusBadge } from "@/components/ui/StatusBadge";
+import { Badge } from "@/components/ui/Badge";
+import { StatusBadge } from "@/components/ui/StatusBadge";
 import { Tabs } from "@/components/ui/Tabs";
 import { Skeleton, TableSkeleton } from "@/components/ui/Skeleton";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -361,11 +362,21 @@ export function RunDetailPage() {
                   return (
                     <TR
                       key={result.id}
+                      tabIndex={0}
                       className={cn(
-                        "cursor-pointer hover:bg-surface-2/50",
+                        "cursor-pointer hover:bg-surface-2/50 focus-visible:bg-surface-2/70",
                         attemptIndex > 0 && "bg-warning-soft/10",
                       )}
                       onClick={() => setActiveResult(result)}
+                      onKeyDown={(event) => {
+                        if (
+                          event.target === event.currentTarget &&
+                          (event.key === "Enter" || event.key === " ")
+                        ) {
+                          event.preventDefault();
+                          setActiveResult(result);
+                        }
+                      }}
                     >
                       <TD className="max-w-[320px]">
                         <span className="flex items-start gap-2">

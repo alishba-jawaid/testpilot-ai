@@ -20,7 +20,7 @@ import { useDocumentTitle } from "@/lib/useDocumentTitle";
 import { formatCount } from "@/lib/format";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Card, CardBody, CardHeader } from "@/components/ui/Card";
-import { Badge } from "@/components/ui/StatusBadge";
+import { Badge } from "@/components/ui/Badge";
 import { Skeleton, CardSkeleton } from "@/components/ui/Skeleton";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ErrorState } from "@/components/ui/ErrorState";

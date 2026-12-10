@@ -19,11 +19,13 @@ import { githubishError, useRequirements, useTests } from "@/lib/hooks";
 import { useDocumentTitle } from "@/lib/useDocumentTitle";
 import { formatCount } from "@/lib/format";
 import { PageHeader } from "@/components/ui/PageHeader";
-import { Card, CardBody, CardHeader } from "@/components/ui/Card";
+import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
-import { Badge, RiskBadge, StatusBadge } from "@/components/ui/StatusBadge";
+import { Badge } from "@/components/ui/Badge";
+import { RiskBadge, StatusBadge } from "@/components/ui/StatusBadge";
 import { Tabs } from "@/components/ui/Tabs";
-import { Input, Select } from "@/components/ui/Input";
+import { Input } from "@/components/ui/Input";
+import { Select } from "@/components/ui/Select";
 import { Skeleton, TableSkeleton } from "@/components/ui/Skeleton";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ErrorState, InlineError } from "@/components/ui/ErrorState";
@@ -119,7 +121,8 @@ export function RequirementsPage() {
     ["high", "critical"].includes(item.risk.toLowerCase()),
   ).length;
   const traced = allRequirements.filter(
-    (item) => (linkedByRequirement.get(item.key)?.length ?? 0) > 0,
+    (item) =>
+      item.linked_test_count > 0 || (linkedByRequirement.get(item.key)?.length ?? 0) > 0,
   ).length;
 
   if (allRequirements.length === 0) {
@@ -316,7 +319,11 @@ export function RequirementsPage() {
                           )}
                         </TD>
                         <TD className="text-right tabular text-xs">
-                          {formatCount(linked.length || requirement.linked_test_count)}
+                          {formatCount(
+                            Number.isFinite(requirement.linked_test_count)
+                              ? requirement.linked_test_count
+                              : linked.length,
+                          )}
                         </TD>
                         <TD className="text-right">
                           <Button
@@ -379,7 +386,11 @@ export function RequirementsPage() {
                         {testsQuery.isLoading ? (
                           <Skeleton className="ml-auto h-3 w-6" />
                         ) : (
-                          formatCount(linked.length || requirement.linked_test_count)
+                          formatCount(
+                            Number.isFinite(requirement.linked_test_count)
+                              ? requirement.linked_test_count
+                              : linked.length,
+                          )
                         )}
                       </TD>
                       <TD>
@@ -397,6 +408,12 @@ export function RequirementsPage() {
                               </Link>
                             ))}
                           </div>
+                        ) : requirement.linked_test_count > 0 ? (
+                          <Badge variant="outline" className="gap-1">
+                            <CircleHelp className="h-2.5 w-2.5" aria-hidden="true" />
+                            {formatCount(requirement.linked_test_count)} linked by API · keys
+                            unavailable
+                          </Badge>
                         ) : (
                           <Badge variant="outline" className="gap-1">
                             <CircleHelp className="h-2.5 w-2.5" aria-hidden="true" />

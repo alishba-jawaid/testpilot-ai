@@ -44,6 +44,8 @@ export function Dialog({
   const dialogId = useId();
   const panelRef = useRef<HTMLDivElement>(null);
   const previouslyFocused = useRef<HTMLElement | null>(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
 
   useEffect(() => {
     if (!open) return;
@@ -65,7 +67,7 @@ export function Dialog({
       if (dialogStack[dialogStack.length - 1] !== dialogId) return;
       if (event.key === "Escape") {
         event.stopPropagation();
-        onClose();
+        onCloseRef.current();
         return;
       }
       if (event.key !== "Tab" || !panel) return;
@@ -97,7 +99,10 @@ export function Dialog({
       if (dialogStack.length === 0 && !wasLocked) body.style.overflow = "";
       previouslyFocused.current?.focus?.();
     };
-  }, [open, onClose, dialogId]);
+    // onClose is read through a ref so polling re-renders cannot tear down the
+    // dialog's focus trap and scroll lock.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, dialogId]);
 
   if (!open) return null;
 

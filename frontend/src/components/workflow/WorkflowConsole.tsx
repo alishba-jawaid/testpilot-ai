@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import {
   Ban,
   Check,
@@ -22,7 +22,8 @@ import {
   useWorkflowAction,
 } from "@/lib/hooks";
 import { Card, CardBody, CardHeader } from "@/components/ui/Card";
-import { Badge, RiskBadge, StatusBadge } from "@/components/ui/StatusBadge";
+import { Badge } from "@/components/ui/Badge";
+import { RiskBadge, StatusBadge } from "@/components/ui/StatusBadge";
 import { Button } from "@/components/ui/Button";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { InlineError } from "@/components/ui/ErrorState";
@@ -296,22 +297,16 @@ export function WorkflowConsole({
   projectId,
   workflowId,
   onDismiss,
-  onWorkflowLoaded,
 }: {
   projectId: number;
   workflowId: number;
   onDismiss?: () => void;
-  onWorkflowLoaded?: (workflow: Workflow) => void;
 }) {
   const workflowQuery = useWorkflow(workflowId);
   const action = useWorkflowAction();
   const [cancelOpen, setCancelOpen] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
   const workflow = workflowQuery.data;
-
-  useEffect(() => {
-    if (workflow) onWorkflowLoaded?.(workflow);
-  }, [workflow, onWorkflowLoaded]);
 
   const terminal =
     workflow &&

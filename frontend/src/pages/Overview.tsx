@@ -40,7 +40,8 @@ import type { Defect, Metrics, Project } from "@/lib/types";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { MetricCard } from "@/components/MetricCard";
 import { Card, CardBody, CardHeader } from "@/components/ui/Card";
-import { Badge, StatusBadge } from "@/components/ui/StatusBadge";
+import { Badge } from "@/components/ui/Badge";
+import { StatusBadge } from "@/components/ui/StatusBadge";
 import {
   TableWrap,
   THead,
@@ -48,7 +49,6 @@ import {
   TR,
   TH,
   TD,
-  TableEmpty,
 } from "@/components/ui/Table";
 import { TableSkeleton, MetricGridSkeleton } from "@/components/ui/Skeleton";
 import { EmptyState } from "@/components/ui/EmptyState";

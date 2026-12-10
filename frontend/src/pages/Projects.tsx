@@ -31,11 +31,12 @@ import {
   TR,
   TH,
   TD,
-  TableEmpty,
 } from "@/components/ui/Table";
-import { Badge, StatusBadge } from "@/components/ui/StatusBadge";
+import { Badge } from "@/components/ui/Badge";
+import { StatusBadge } from "@/components/ui/StatusBadge";
 import { Dialog } from "@/components/ui/Dialog";
-import { Input, Select, Textarea, Label } from "@/components/ui/Input";
+import { Input, Textarea, Label } from "@/components/ui/Input";
+import { Select } from "@/components/ui/Select";
 import { TableSkeleton } from "@/components/ui/Skeleton";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ErrorState, InlineError } from "@/components/ui/ErrorState";
@@ -114,7 +115,8 @@ export function ProjectsPage() {
         slug: form.slug.trim(),
         description: form.description.trim(),
         platform: form.platform,
-        package_name: form.package_name.trim() || null,
+        package_name:
+          form.platform === "android" ? form.package_name.trim() || null : null,
         app_version: form.app_version.trim(),
         target_url: form.target_url.trim(),
       })) as Project;

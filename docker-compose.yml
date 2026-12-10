@@ -1,0 +1,33 @@
+services:
+  api:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    environment:
+      TESTPILOT_ENV: docker
+      TESTPILOT_DATABASE_URL: sqlite:////data/testpilot.db
+      TESTPILOT_EVIDENCE_DIR: /data/evidence
+      TESTPILOT_DEMO_BASE_URL: http://api:8000/demo/
+      TESTPILOT_LLM_PROVIDER: mock
+    volumes:
+      - testpilot-data:/data
+    ports:
+      - "8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8000/healthz')"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+
+  web:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "5173:80"
+
+volumes:
+  testpilot-data:

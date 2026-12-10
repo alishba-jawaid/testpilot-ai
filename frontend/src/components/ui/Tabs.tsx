@@ -1,5 +1,5 @@
 import { useRef } from "react";
-import type { ReactNode } from "react";
+import type { KeyboardEvent, ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { formatCount } from "@/lib/format";
 
@@ -24,7 +24,7 @@ export function Tabs({
 }) {
   const refs = useRef<Array<HTMLButtonElement | null>>([]);
 
-  function onKeyDown(event: React.KeyboardEvent<HTMLButtonElement>, index: number) {
+  function onKeyDown(event: KeyboardEvent<HTMLButtonElement>, index: number) {
     let next = index;
     if (event.key === "ArrowRight") next = (index + 1) % items.length;
     else if (event.key === "ArrowLeft") next = (index - 1 + items.length) % items.length;

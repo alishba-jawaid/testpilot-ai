@@ -2,7 +2,7 @@ SHELL := /bin/bash
 PY := backend/.venv/bin/python
 PIP := backend/.venv/bin/pip
 
-.PHONY: bootstrap backend-install web-install api web dev test test-backend test-frontend lint demo clean
+.PHONY: bootstrap backend-install web-install api web dev test test-backend test-frontend test-e2e lint migrate demo demo-api clean
 
 bootstrap: backend-install web-install
 
@@ -29,14 +29,23 @@ test: test-backend test-frontend
 test-backend:
 	cd backend && .venv/bin/pytest
 
+test-e2e:
+	cd backend && .venv/bin/pytest tests/test_demo_e2e.py -v
+
 test-frontend:
 	cd frontend && npm test -- --run
 
 lint:
 	cd backend && .venv/bin/ruff check app tests
 
+migrate:
+	cd backend && .venv/bin/alembic upgrade head
+
 demo:
 	cd backend && .venv/bin/python -m app.demo
+
+demo-api:
+	cd backend && .venv/bin/uvicorn app.main:app --port 8000
 
 clean:
 	rm -rf backend/.venv frontend/node_modules backend/var

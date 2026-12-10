@@ -7,12 +7,7 @@ import {
   readStoredTheme,
   type Theme,
 } from "@/lib/theme";
-import {
-  ProjectContext,
-  PROJECT_STORAGE_KEY,
-  readStoredProjectId,
-  storeProjectId,
-} from "@/lib/project";
+import { ProjectContext, readStoredProjectId, storeProjectId } from "@/lib/project";
 import { THEME_STORAGE_KEY } from "@/lib/theme";
 
 const queryClient = new QueryClient({
@@ -27,8 +22,6 @@ const queryClient = new QueryClient({
     },
   },
 });
-
-export { PROJECT_STORAGE_KEY };
 
 export function AppProviders({ children }: { children: ReactNode }) {
   const [theme, setThemeState] = useState<Theme>(() => readStoredTheme());
