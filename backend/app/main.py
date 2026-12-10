@@ -17,9 +17,11 @@ from .api.routes import router
 from .config import settings
 from .schemas import error_payload
 from .seed import seed_demo
+from .web import mount_frontend
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 DEMO_DIR = REPO_ROOT / "demo-app"
+FRONTEND_DIR = REPO_ROOT / "frontend" / "dist"
 
 
 def seed_live_demo() -> None:
@@ -117,3 +119,4 @@ settings.ensure_dirs()
 if DEMO_DIR.exists():
     app.mount("/demo", StaticFiles(directory=str(DEMO_DIR), html=True), name="demo")
 app.mount("/evidence", StaticFiles(directory=str(settings.evidence_dir)), name="evidence")
+mount_frontend(app, FRONTEND_DIR)
