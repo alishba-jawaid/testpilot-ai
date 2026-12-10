@@ -27,6 +27,38 @@ make demo        # serve the demo store, run the whole pipeline, print metrics
 make dev         # API :8000 + dashboard :5173
 ```
 
+## Live demo deployment
+
+**Recruiter URL:** `https://testpilot-ai-demo.onrender.com` *(replace this
+placeholder with the service URL after deployment)*
+
+The public demo is one Render Web Service. The Docker image builds the React
+dashboard and serves it from FastAPI, so the dashboard, API, benchmark
+storefront, evidence, and OpenAPI docs all use the same origin. It uses the
+deterministic `mock` provider and does not require an API key.
+
+### Deploy from Render
+
+1. Sign in to [Render](https://render.com) and choose **New → Blueprint**.
+2. Connect `alishba-jawaid/testpilot-ai` and select the `main` branch.
+3. Confirm that Render detects `render.yaml` and creates the single
+   `testpilot-ai-demo` Web Service on the **Free** plan.
+4. Apply the Blueprint and wait for the `/healthz` deploy check to pass.
+5. Open the generated `https://<service>.onrender.com` URL. The first request
+   may take a little longer while the free instance wakes up.
+
+The Blueprint sets `TESTPILOT_LLM_PROVIDER=mock`,
+`TESTPILOT_SEED_DEMO=true`, an ephemeral SQLite database, and an evidence
+directory under `/tmp`. If Render assigns a different service hostname than
+the example, update `TESTPILOT_TARGET_ALLOWLIST` and
+`TESTPILOT_CORS_ORIGINS` in the Render Environment tab to that exact hostname
+and redeploy. Do not add a provider key for the recruiter demo.
+
+Free-tier limitations are intentional: the service sleeps when idle, SQLite
+data and evidence are ephemeral, and the prototype has no authentication or
+RBAC. This is suitable for a portfolio walkthrough, not production customer
+data.
+
 `make demo` output on the bundled benchmark (measured, not illustrative):
 
 ```text

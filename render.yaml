@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: testpilot-ai-demo
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /healthz
+    envVars:
+      - key: TESTPILOT_ENV
+        value: production
+      - key: TESTPILOT_LLM_PROVIDER
+        value: mock
+      - key: TESTPILOT_SEED_DEMO
+        value: true
+      - key: TESTPILOT_DATABASE_URL
+        value: sqlite:////tmp/testpilot.db
+      - key: TESTPILOT_EVIDENCE_DIR
+        value: /tmp/evidence
+      - key: TESTPILOT_TARGET_ALLOWLIST
+        value: testpilot-ai-demo.onrender.com
+      - key: TESTPILOT_CORS_ORIGINS
+        value: '["https://testpilot-ai-demo.onrender.com"]'

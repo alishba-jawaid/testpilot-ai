@@ -1,6 +1,6 @@
 # Verification record
 
-This document records the checks run against the local `feat/mvp` branch. Run
+This document records the checks run against the local deployment branch. Run
 the commands again after changing dependencies or configuration; the output is
 environment-specific and is not a substitute for CI.
 
@@ -101,4 +101,27 @@ With the API and Vite dev server running, Playwright loaded:
 
 All routes rendered successfully and the final pass reported zero browser
 console errors.
+
+## Single-service deployment verification
+
+The production image was verified locally with:
+
+```bash
+./scripts/test-container.sh
+# container contract passed
+```
+
+The contract builds the root multi-stage image, starts it with
+`TESTPILOT_SEED_DEMO=true`, and checks `/healthz`, `/`, `/openapi.json`,
+`/demo/`, and `/api/v1/projects` on the same origin.
+
+Render deployment checklist:
+
+- Blueprint: `render.yaml`
+- Service: one free Docker Web Service
+- Health check: `/healthz`
+- Provider: deterministic `mock`, no API key
+- Storage: ephemeral SQLite and evidence under `/tmp`
+- Public URL: `https://testpilot-ai-demo.onrender.com` *(replace with the
+  generated Render URL after publishing)*
 

@@ -45,7 +45,13 @@ Known limitation: keys passed through process environment are visible to anythin
   `TESTPILOT_PROVIDER_ALLOWED_HOSTS` entry for a custom OpenAI-compatible
   endpoint.
 - The Playwright context aborts requests to hosts outside the target host,
-  preventing redirects and page resources from silently reaching another host.
+preventing redirects and page resources from silently reaching another host.
+- The Render Blueprint keeps the recruiter demo same-origin and restricts
+  `TESTPILOT_TARGET_ALLOWLIST` to the service hostname. If Render assigns a
+  different hostname, update that value before exposing the service.
+- The public free-tier deployment has no authentication/RBAC and uses
+  ephemeral SQLite/evidence storage. It must not receive customer data or
+  secrets.
 
 ## Not implemented
 
