@@ -4,8 +4,8 @@ from pathlib import Path
 
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
-from starlette.responses import Response
 from starlette.exceptions import HTTPException as StarletteHTTPException
+from starlette.responses import Response
 
 RESERVED_PREFIXES = ("api/", "demo/", "evidence/", "docs", "openapi.json", "redoc")
 
