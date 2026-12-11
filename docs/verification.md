@@ -127,6 +127,7 @@ Render deployment checklist:
 - Health check: `/healthz`
 - Provider: deterministic `mock`, no API key
 - Storage: ephemeral SQLite and evidence under `/tmp`
-- Public URL: `https://testpilot-ai-demo.onrender.com` *(replace with the
-  generated Render URL after publishing)*
+- Public URL: <https://testpilot-ai-x1pp.onrender.com/>
+- Live checks: health, dashboard, deep-link refresh, storefront, OpenAPI,
+  seeded project API, and browser smoke passed on 2026-12-11.
 

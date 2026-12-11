@@ -18,6 +18,6 @@ services:
       - key: TESTPILOT_EVIDENCE_DIR
         value: /tmp/evidence
       - key: TESTPILOT_TARGET_ALLOWLIST
-        value: testpilot-ai-demo.onrender.com
+        value: testpilot-ai-x1pp.onrender.com
       - key: TESTPILOT_CORS_ORIGINS
-        value: '["https://testpilot-ai-demo.onrender.com"]'
+        value: '["https://testpilot-ai-x1pp.onrender.com"]'

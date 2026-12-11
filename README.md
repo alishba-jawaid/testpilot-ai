@@ -29,8 +29,7 @@ make dev         # API :8000 + dashboard :5173
 
 ## Live demo deployment
 
-**Recruiter URL:** `https://testpilot-ai-demo.onrender.com` *(replace this
-placeholder with the service URL after deployment)*
+**Recruiter URL:** <https://testpilot-ai-x1pp.onrender.com/>
 
 The public demo is one Render Web Service. The Docker image builds the React
 dashboard and serves it from FastAPI, so the dashboard, API, benchmark
@@ -49,8 +48,9 @@ deterministic `mock` provider and does not require an API key.
 
 The Blueprint sets `TESTPILOT_LLM_PROVIDER=mock`,
 `TESTPILOT_SEED_DEMO=true`, an ephemeral SQLite database, and an evidence
-directory under `/tmp`. If Render assigns a different service hostname than
-the example, update `TESTPILOT_TARGET_ALLOWLIST` and
+directory under `/tmp`. The current service hostname is
+`testpilot-ai-x1pp.onrender.com`. If Render assigns a different hostname in a
+future deployment, update `TESTPILOT_TARGET_ALLOWLIST` and
 `TESTPILOT_CORS_ORIGINS` in the Render Environment tab to that exact hostname
 and redeploy. Do not add a provider key for the recruiter demo.
 

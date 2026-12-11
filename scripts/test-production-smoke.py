@@ -6,18 +6,21 @@ from __future__ import annotations
 import json
 import os
 import re
+import ssl
 import urllib.request
 from urllib.parse import urljoin
 
+import certifi
 from playwright.sync_api import sync_playwright
 
 
 BASE_URL = os.environ.get("TESTPILOT_BASE_URL", "http://127.0.0.1:18080").rstrip("/") + "/"
+SSL_CONTEXT = ssl.create_default_context(cafile=certifi.where())
 
 
 def fetch(path: str) -> tuple[int, str]:
     request = urllib.request.Request(urljoin(BASE_URL, path.lstrip("/")))
-    with urllib.request.urlopen(request) as response:
+    with urllib.request.urlopen(request, context=SSL_CONTEXT) as response:
         return response.status, response.read().decode()
 
 

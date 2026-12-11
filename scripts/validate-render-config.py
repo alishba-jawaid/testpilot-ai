@@ -34,9 +34,9 @@ def main() -> None:
     require(r"TESTPILOT_DATABASE_URL\s*$", text, "database key is missing")
     require(r"sqlite:////tmp/testpilot\.db", text, "database must be ephemeral")
     require(r"TESTPILOT_TARGET_ALLOWLIST\s*$", text, "target allowlist is missing")
-    require(r"testpilot-ai-demo\.onrender\.com", text, "target host must be scoped")
+    require(r"testpilot-ai-x1pp\.onrender\.com", text, "target host must be scoped")
     require(r"TESTPILOT_CORS_ORIGINS\s*$", text, "CORS origin key is missing")
-    require(r"https://testpilot-ai-demo\.onrender\.com", text, "CORS must be same-origin")
+    require(r"https://testpilot-ai-x1pp\.onrender\.com", text, "CORS must be same-origin")
     if re.search(r"API_KEY|SECRET|TOKEN", text, re.IGNORECASE):
         raise AssertionError("Blueprint must not contain secret-shaped values")
 
